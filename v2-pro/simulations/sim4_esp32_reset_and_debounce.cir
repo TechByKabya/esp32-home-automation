@@ -1,0 +1,70 @@
+* ============================================================================
+* v2-Pro Simulation 4: ESP32-S3 EN Power-On Reset RC (10k + 1uF) &
+*                      Navigation Button Hardware RC Debounce (10k + 100nF)
+* Subcircuit A: 3V3 ramp (1ms) -> R_EN=10k + C_EN=1uF -> ESP32-S3 EN pin
+*               + SW_RST press at t=45ms..50ms
+* Subcircuit B: Compares UNFILTERED raw switch (10k PU only -> 5 violent
+*               0..3.3V bounce glitches!) vs RC-DEBOUNCED button (10k PU +
+*               1k series damper + 100nF cap -> clean single logic transition!)
+* ============================================================================
+
+.title v2-Pro Sim 4: ESP32-S3 EN Reset Delay & Navigation Button RC Debounce
+
+.model SW_TACT SW(VT=1.5 VH=0.1 RON=0.2 ROFF=100Meg)
+
+V_3V3 v3v3 0 PWL(0 0.0  1.0m 3.30  80m 3.30)
+
+* --- SUBCIRCUIT A: ESP32-S3 EN Power-On Reset (10k + 1uF) + SW_RST ---
+R_EN v3v3 en_pin 10k
+C_EN en_pin 0 1.0u IC=0
+V_RST_DRV rst_ctrl 0 PULSE(0 3.3 45m 50u 50u 5m 100m)
+R_RST_LIM en_pin rst_sw_n 100
+S_RST rst_sw_n 0 rst_ctrl 0 SW_TACT
+
+* --- SUBCIRCUIT B: Tactile Switch Bounce Stimulus (Press @ 20ms, Release @ 55ms) ---
+V_BTN_CTRL btn_ctrl 0 PWL(
++ 0 0
++ 19.95m 0  20.00m 3.3  20.60m 3.3  20.65m 0    21.10m 0
++ 21.15m 3.3  21.90m 3.3  21.95m 0    22.50m 0
++ 22.55m 3.3  23.40m 3.3  23.45m 0    23.85m 0
++ 23.90m 3.3  24.50m 3.3  24.55m 0    24.80m 0
++ 24.85m 3.3  54.95m 3.3
++ 55.00m 0    55.50m 0    55.55m 3.3  55.90m 3.3
++ 55.95m 0    56.50m 0    56.55m 3.3  56.90m 3.3
++ 56.95m 0    57.60m 0    57.65m 3.3  58.00m 3.3
++ 58.05m 0    80m 0)
+
+* Unfiltered reference switch (10k pull-up only, NO debounce cap)
+R_RAW_PU v3v3 btn_raw 10k
+S_BTN_RAW btn_raw 0 btn_ctrl 0 SW_TACT
+
+* Production hardware-debounced button: 10k PU + 1k series damper + 100nF to GND
+R_BTN_PU v3v3 btn_sw_node 10k
+S_BTN_FILT btn_sw_node 0 btn_ctrl 0 SW_TACT
+R_BTN_SER btn_sw_node btn_gpio 1.0k
+C_BTN_DB btn_gpio 0 100n IC=0
+
+.tran 20u 80m uic
+
+.control
+set wr_vecnames
+set wr_singlescale
+run
+
+* ESP32-S3 EN Reset Delay (V_IH = 2.475V)
+meas tran t_en_vih WHEN v(en_pin)=2.475 RISE=1
+meas tran v_en_steady AVG v(en_pin) FROM=35m TO=44m
+meas tran v_en_rst_min MIN v(en_pin) FROM=45m TO=51m
+meas tran t_en_recover WHEN v(en_pin)=2.475 RISE=1 TD=50m
+
+* Button Debounce Verification (ESP32-S3 Schmitt thresholds: V_IL=0.825V, V_IH=2.475V)
+meas tran v_raw_max_chatter MAX v(btn_raw) FROM=20.5m TO=26m
+meas tran v_filt_max_chatter MAX v(btn_gpio) FROM=20.5m TO=26m
+meas tran v_filt_pressed_steady AVG v(btn_gpio) FROM=35m TO=50m
+meas tran t_btn_press_vil WHEN v(btn_gpio)=0.825 FALL=1 TD=19m
+meas tran t_btn_release_vih WHEN v(btn_gpio)=2.475 RISE=1 TD=55m
+
+wrdata /Users/kabya/Desktop/kabya/pcb_design/esp32_Home_automation/v2-pro/simulations/sim4_esp32_reset_and_debounce.dat v(v3v3) v(en_pin) v(btn_raw) v(btn_gpio)
+quit
+.endc
+.end

@@ -1,0 +1,23 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: v2-Pro Sim 4: ESP32-S3 EN Reset Delay & Navigation Button RC Debounce
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 4257
+t_en_vih            =  1.43687e-02
+v_en_steady         =  3.23061e+00 from=  3.50000e-02 to=  4.40103e-02
+v_en_rst_min        =  3.27380e-02 at=  5.00761e-02
+t_en_recover        =  6.38423e-02
+v_raw_max_chatter   =  3.29967e+00 at=  2.48226e-02
+v_filt_max_chatter  =  1.37944e+00 at=  2.25226e-02
+v_filt_pressed_steady=  6.59987e-05 from=  3.50000e-02 to=  5.00103e-02
+t_btn_press_vil     =  2.01124e-02
+t_btn_release_vih   =  5.95435e-02
+ngspice-47 done

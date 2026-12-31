@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "Custom")(type "KiCad")(uri "${KIPRJMOD}/power_carrier_custom.kicad_sym")(options "")(descr "v2-Pro Power Carrier custom IC symbols (TP5100, HY2120-CB, FS8205A)"))
+)

@@ -1,0 +1,78 @@
+* ============================================================================
+* v2-Pro Simulation 1: Dual-Power USB-C vs 5V_SYS (2S Battery/DC) OR-ing &
+*                      Bidirectional Back-Feed Isolation Verification
+* Circuit: Board 2 (control-ui) Dual-Power Mux feeding U_REG33 (TPS563201)
+*   - Path A (5V_SYS from Board 1): D_SYS (SS34 Schottky) -> V_LOGIC_IN
+*   - Path B (USB_VBUS from PC):    F_USB (PTC) -> Q_OR_USB (AO3401A PMOS)
+*     with Drain=USB_VBUS_F, Source=V_LOGIC_IN, Gate=5V_SYS (100k PD to GND)
+*     Bulk cap: 2x 22uF X5R (44uF) + 100nF on V_LOGIC_IN for glitch-free hot-swap!
+* ============================================================================
+
+.title v2-Pro Sim 1: Dual-Power OR-ing & Bidirectional Back-Feed Isolation
+
+.model D_SS34 D(IS=18u N=1.08 RS=0.045 CJO=180p VJ=0.4 M=0.45 BV=40 IBV=1m)
+.model Q_AO3401A PMOS(LEVEL=1 VTO=-0.9 KP=12.0 LAMBDA=0.02 RD=0.015 RS=0.015 CBD=150p CBS=150p)
+.model D_PMOS_BODY D(IS=10n N=1.05 RS=0.08 CJO=120p BV=30)
+.model SW_IDEAL SW(VT=2.5 VH=0.1 RON=0.03 ROFF=1G)
+
+* --- 4-Phase Stimulus (0..40 ms) ---
+* Phase 1 (0..10ms):  USB=5.0V ON,  5V_SYS=0.0V OFF (Standalone USB Programming)
+* Phase 2 (10..20ms): USB=5.0V ON,  5V_SYS=5.07V ON (Live USB Debug + Carrier Powered)
+* Phase 3 (20..30ms): USB=0.0V OFF, 5V_SYS=5.07V ON (2S Battery / DC Standalone)
+* Phase 4 (30..40ms): USB=5.0V ON,  5V_SYS=5.07V -> 0V at t=35ms (Hot Carrier Disconnect)
+V_USB_SRC usb_src 0 5.0
+S_USB_PLUG usb_src usb_vbus_in ctrl_usb 0 SW_IDEAL
+V_CTRL_USB ctrl_usb 0 PWL(0 5  19.9m 5  20.0m 0  29.9m 0  30.0m 5  40m 5)
+R_USB_HOST_BLEED usb_vbus_in 0 10k
+
+V_SYS_SRC sys_src 0 PWL(0 0.0  9.9m 0.0  10.1m 5.07  34.9m 5.07  35.1m 0.0  40m 0.0)
+S_SYS_PWR sys_src sys_5v_in ctrl_sys 0 SW_IDEAL
+V_CTRL_SYS ctrl_sys 0 PWL(0 0  9.9m 0  10.0m 5  34.9m 5  35.0m 0  40m 0)
+R_B1_BLEED sys_5v_in 0 4.7k
+
+V_MEAS_USB usb_vbus_in usb_vbus 0
+V_MEAS_SYS sys_5v_in v_5v_sys 0
+
+* --- Dual-Power OR-ing Circuit ---
+R_FUSB usb_vbus usb_fused 0.15
+D_SYS v_5v_sys v_logic_in D_SS34
+R_OR_PD v_5v_sys 0 100k
+M_OR_USB usb_fused v_5v_sys v_logic_in v_logic_in Q_AO3401A W=1 L=1
+D_OR_BODY usb_fused v_logic_in D_PMOS_BODY
+
+* 2x 22uF X5R + 100nF on V_LOGIC_IN (effective ~36uF @ 5V DC bias)
+C_LOGIC_BULK v_logic_in c_esr_n 36u IC=4.93
+R_LOGIC_ESR c_esr_n 0 0.015
+C_LOGIC_HF v_logic_in 0 100n IC=4.93
+
+* Active Load (ESP32-S3 + OLED via 3.3V buck ~ 1.4W -> 300mA @ 4.8V)
+I_LOAD v_logic_in 0 0.30
+
+.tran 10u 40m uic
+
+.control
+set wr_vecnames
+set wr_singlescale
+run
+
+meas tran vlogic_p1 AVG v(v_logic_in) FROM=5m TO=9m
+meas tran iusb_p1 AVG i(v_meas_usb) FROM=5m TO=9m
+meas tran ibackfeed_to_b1_p1 AVG i(v_meas_sys) FROM=5m TO=9m
+meas tran v5vsys_leak_p1 AVG v(v_5v_sys) FROM=5m TO=9m
+
+meas tran vlogic_p2 AVG v(v_logic_in) FROM=14m TO=18m
+meas tran iusb_p2 AVG i(v_meas_usb) FROM=14m TO=18m
+meas tran isys_p2 AVG i(v_meas_sys) FROM=14m TO=18m
+
+meas tran vlogic_p3 AVG v(v_logic_in) FROM=24m TO=28m
+meas tran ibackfeed_to_usb_p3 AVG i(v_meas_usb) FROM=24m TO=28m
+meas tran vusb_leak_p3 AVG v(usb_vbus) FROM=24m TO=28m
+meas tran isys_p3 AVG i(v_meas_sys) FROM=24m TO=28m
+
+meas tran vlogic_min_switchover MIN v(v_logic_in) FROM=34.5m TO=39m
+meas tran vlogic_p4_steady AVG v(v_logic_in) FROM=37m TO=39.5m
+
+wrdata /Users/kabya/Desktop/kabya/pcb_design/esp32_Home_automation/v2-pro/simulations/sim1_dual_power_oring.dat v(usb_vbus) v(v_5v_sys) v(v_logic_in) i(v_meas_usb) i(v_meas_sys)
+quit
+.endc
+.end

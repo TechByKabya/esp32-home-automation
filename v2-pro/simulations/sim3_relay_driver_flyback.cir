@@ -1,0 +1,82 @@
+* ============================================================================
+* v2-Pro Simulation 3: Optocoupled Relay Driver (PC817C + SS8050 + SS14)
+*                      & Inductive Flyback Clamping Comparison
+* Models SANYOU SRD-05VDC-SL-C (5V coil, 70 Ohm, 120 mH) driven from
+* ESP32-S3 3.3V GPIO -> 330 Ohm -> PC817C (CTR=200%) -> 1k -> SS8050 NPN.
+* Compares WITH SS14 Schottky flyback diode vs UNPROTECTED reference!
+* ============================================================================
+
+.title v2-Pro Sim 3: Relay Driver (PC817C + SS8050 + SS14) Flyback Clamping
+
+* Realistic GaAs IR LED (Vf ~ 1.20V @ 6mA per Sharp PC817C datasheet)
+.model D_IRLED D(IS=1e-14 N=1.45 RS=1.5 BV=6)
+.model D_GREEN_LED D(IS=1e-20 N=2.2 RS=5.0 BV=5)
+.model D_SS14 D(IS=8u N=1.08 RS=0.09 CJO=90p BV=40 IBV=1m)
+.model Q_SS8050 NPN(IS=2e-14 BF=200 VAF=80 IKF=0.6 RB=5 RC=0.3 RE=0.1 CJE=25p CJC=12p TF=0.5n TR=50n)
+.model Q_OPTO_NPN NPN(IS=1e-14 BF=100 VAF=60 CJC=10p CJE=15p)
+.model D_AVAL65 D(IS=1p BV=65 IBV=1m RS=2.0)
+
+V_5V v5v 0 5.07
+V_GPIO gpio_drv 0 PULSE(0 3.3 2m 20u 20u 16m 40m)
+R_GPIO gpio_drv gpio_out 30
+
+* --- CHANNEL A (PRODUCTION): WITH SS14 FLYBACK DIODE ---
+R_OPTO_A gpio_out opto_a_an 330
+D_OPTO_LED_A opto_a_an opto_a_kat D_IRLED
+V_IF_A opto_a_kat 0 0
+
+B_PHOTO_A opto_col_a opto_base_a I = 0.02 * i(V_IF_A)
+R_OPTO_PULL_A v5v opto_col_a 10
+Q_OPTO_A opto_col_a opto_base_a opto_em_a Q_OPTO_NPN
+
+R_BASE_A opto_em_a q_base_m 1.0k
+V_IB_A q_base_m q_base_a 0
+R_BE_A q_base_a 0 10k
+Q_DRV_A q_col_a q_base_a 0 Q_SS8050
+
+R_COIL_A v5v coil_mid_a 70
+L_COIL_A coil_mid_a q_col_a 120m
+C_COIL_A v5v q_col_a 50p
+
+R_LED_A v5v led_an_a 1.0k
+D_LED_A led_an_a q_col_a D_GREEN_LED
+
+D_FLY_A q_col_a v5v D_SS14
+
+* --- CHANNEL B (UNPROTECTED REFERENCE): NO FLYBACK DIODE ---
+R_OPTO_B gpio_out opto_b_an 330
+D_OPTO_LED_B opto_b_an opto_b_kat D_IRLED
+V_IF_B opto_b_kat 0 0
+
+B_PHOTO_B opto_col_b opto_base_b I = 0.02 * i(V_IF_B)
+R_OPTO_PULL_B v5v opto_col_b 10
+Q_OPTO_B opto_col_b opto_base_b opto_em_b Q_OPTO_NPN
+
+R_BASE_B opto_em_b q_base_b 1.0k
+R_BE_B q_base_b 0 10k
+Q_DRV_B q_col_b q_base_b 0 Q_SS8050
+
+R_COIL_B v5v coil_mid_b 70
+L_COIL_B coil_mid_b q_col_b 120m
+C_COIL_B v5v q_col_b 200p
+D_AVAL_B 0 q_col_b D_AVAL65
+
+.tran 5u 30m uic
+
+.control
+set wr_vecnames
+set wr_singlescale
+run
+
+meas tran opto_if_on AVG i(v_if_a) FROM=12m TO=16m
+meas tran ib_ss8050_on AVG i(v_ib_a) FROM=12m TO=16m
+meas tran coil_i_on AVG i(l_coil_a) FROM=12m TO=16m
+meas tran vce_sat_on AVG v(q_col_a) FROM=12m TO=16m
+meas tran vce_peak_with_ss14 MAX v(q_col_a) FROM=17.9m TO=25m
+meas tran vce_peak_no_flyback MAX v(q_col_b) FROM=17.9m TO=25m
+meas tran t_decay_10pct WHEN i(l_coil_a)=0.007 FALL=1 TD=18m
+
+wrdata /Users/kabya/Desktop/kabya/pcb_design/esp32_Home_automation/v2-pro/simulations/sim3_relay_driver_flyback.dat v(gpio_out) v(q_col_a) v(q_col_b) i(l_coil_a) i(v_if_a)
+quit
+.endc
+.end

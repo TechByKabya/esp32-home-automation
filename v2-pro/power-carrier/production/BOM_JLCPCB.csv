@@ -1,0 +1,41 @@
+Comment,Designator,Footprint,LCSC Part #,Qty,JLCPCB Class,Description
+TP5100,U_CHG,QFN-16-1EP_4x4mm_P0.65mm_EP2.7x2.7mm_ThermalVias,C379389,1,Extended,2A 1S/2S Switch-Mode Li-Ion Charger QFN-16 (8.4V 2S Mode)
+HY2120-CB,U_BMS,SOT-23-6,C121944,1,Extended,2-Cell Li-Ion Protection IC SOT-23-6 (OV 4.28V / UV 2.90V)
+FS8205A,Q_BMS,TSSOP-8_4.4x3mm_P0.65mm,C16052,1,Basic,Dual N-Channel Common-Drain MOSFET 20V 6A 25mOhm TSSOP-8
+TPS563201,U_BUCK5,SOT-23-6,C286782,1,Basic,4.5-17V Input 3A 580kHz Synchronous Buck Regulator SOT-23-6
+AO3401A,Q_PWR_BAT,SOT-23,C15127,1,Basic,P-Channel MOSFET -30V -4.2A 50mOhm SOT-23 (UPS Power-Path)
+SS34,"D_DC_REV,D_PWR_DC,D_CHG",D_SMA,C2480,3,Basic,Schottky Diode 40V 3A SMA (Reverse/OR-ing/TP5100 Catch)
+SS54,D_MOT_REV,D_SMB,C22452,1,Basic,Schottky Diode 40V 5A SMB (V_MOT Reverse Polarity Protection)
+SS14,"D_FLY1,D_FLY2,D_FLY3,D_FLY4",D_SMA,C2479,4,Basic,Schottky Diode 40V 1A SMA (Relay Coil Inductive Flyback Clamp)
+PC817C,"U_OP1,U_OP2,U_OP3,U_OP4",SOP-4_7.5x4.1mm_P2.54mm,C3008369,4,Extended,Phototransistor Optocoupler 5kVrms CTR 200-400% SOP-4 2.54mm
+SS8050,"Q_RLY1,Q_RLY2,Q_RLY3,Q_RLY4",SOT-23,C2123,4,Basic,NPN BJT 25V 1.5A SOT-23 (Relay Coil Driver)
+SRD-05VDC-SL-C,"K1,K2,K3,K4",Relay_SPDT_SANYOU_SRD_Series_Form_C,C35449,4,THT_Hand,SPDT Power Relay 5V Coil 10A/250VAC THT (SANYOU/Songle Form C)
+10uH_3.4A,L_CHG,L_Sunlord_SWPA6045S,C169395,1,Basic,Shielded Power Inductor 10uH 3.4A Isat (SWPA6045S100MT)
+4.7uH_4.9A,L_BK5,L_Sunlord_SWPA6045S,C169386,1,Basic,Shielded Power Inductor 4.7uH 4.9A Isat (SWPA6045S4R7MT)
+0.1R_1W,R_S,R_2512_6332Metric,C25268,1,Basic,Current Sense Resistor 0.1 Ohm 1% 1W 2512 (TP5100 1.0A Set)
+3A_PTC,F_DC,Fuse_1812_4532Metric,C70079,1,Extended,Resettable PTC Polyfuse 3.0A Hold / 6.0A Trip 16V 1812
+5A_Fuse,F_MOT,Fuse_1812_4532Metric,C182428,1,Extended,Fast-Blow SMD Fuse 5A 32V 1812 (V_MOT Stepper Bus Protection)
+100uF_35V,"C_DRV1_VMOT,C_DRV2_VMOT",CP_Radial_D8.0mm_P3.50mm,C127318,2,THT_Hand,Electrolytic Capacitor 100uF 35V Radial D8x11.5mm P3.5mm
+220uF_16V,C_BK5_BULK,CP_Elec_6.3x7.7,C127323,1,Basic,SMD Aluminum Electrolytic Cap 220uF 16V 6.3x7.7mm (5V Surge)
+22uF_16V,"C_BK5_O1,C_BK5_O2",C_0805_2012Metric,C45783,2,Basic,MLCC 22uF 16V X5R 0805 (TPS563201 5V Output Filter)
+10uF_25V,"C_BK5_I1,C_BK5_I2,C_CHG_IN,C_CHG_BAT",C_0805_2012Metric,C15850,4,Basic,MLCC 10uF 25V X5R 0805 (Input/Charger Bulk Decoupling)
+100nF_50V,"C_BMS_VDD,C_BMS_VC,C_CHG_VREG,C_CHG_IN2,C_CHG_BAT2,C_BK5_IN3,C_BK5_BST,C_BK5_O3,C_VBAT_F,C_DRV1_HF,C_DRV2_HF",C_0805_2012Metric,C49678,11,Basic,MLCC 100nF 50V X7R 0805 (Bypass/Bootstrap/RC Filter)
+100R,"R_BMS_VDD,R_BMS_VC,R_BTS1_RP,R_BTS1_LP,R_BTS1_RE,R_BTS1_LE,R_BTS2_RP,R_BTS2_LP,R_BTS2_RE,R_BTS2_LE",R_0805_2012Metric,C17408,10,Basic,Chip Resistor 100 Ohm 1% 0805 (BMS Sense & BTS7960 Protection)
+330R,"R_OP1,R_OP2,R_OP3,R_OP4",R_0805_2012Metric,C17630,4,Basic,Chip Resistor 330 Ohm 1% 0805 (PC817C Opto LED Limit)
+1k,"R_B1,R_B2,R_B3,R_B4,R_LED1,R_LED2,R_LED3,R_LED4,R_CHG_L1,R_CHG_L2,R_5V_LED",R_0805_2012Metric,C17513,11,Basic,Chip Resistor 1k Ohm 1% 0805 (SS8050 Base & LED Current Limit)
+2k,R_BMS_CS,R_0805_2012Metric,C17520,1,Basic,Chip Resistor 2.0k Ohm 1% 0805 (HY2120 CS Protection)
+10k,"R_BE1,R_BE2,R_BE3,R_BE4,R_BK5_FB2,R_STEP_EN,R_DRV1_RST,R_DRV2_RST,R_DRV1_FLT,R_DRV2_FLT,R_BTS1_PD1,R_BTS1_PD2,R_BTS2_PD1,R_BTS2_PD2",R_0805_2012Metric,C17414,14,Basic,Chip Resistor 10k Ohm 1% 0805 (Pull-Up/Pull-Down/FB Lower)
+47k,R_VBAT_LO,R_0805_2012Metric,C17713,1,Basic,Chip Resistor 47k Ohm 1% 0805 (2S VBAT ADC Divider Lower)
+56k,R_BK5_FB1,R_0805_2012Metric,C17752,1,Basic,Chip Resistor 56k Ohm 1% 0805 (TPS563201 5.07V FB Upper)
+100k,"R_PWR_G,R_BK5_EN,R_VBAT_HI",R_0805_2012Metric,C17407,3,Basic,Chip Resistor 100k Ohm 1% 0805 (PMOS Gate PD/EN PU/VBAT Upper)
+LED_Green,"D_RLY1,D_RLY2,D_RLY3,D_RLY4,D_CHG_FULL,D_5V_PWR",LED_0805_2012Metric,C2297,6,Basic,SMD LED Green 0805 (Relay Active / Charge Full / 5V Power)
+LED_Red,D_CHG_ACT,LED_0805_2012Metric,C84256,1,Basic,SMD LED Red 0805 (TP5100 Active Charging Indicator)
+Pololu_StepStick_Socket,"DRV1,DRV2",Pololu_Breakout-16_15.2x20.3mm,C124383,2,THT_Hand,16-Pin Female Socket Pair for A4988 / DRV8825 / TMC2209
+Terminal_3P_5.08mm,"J_RLY1,J_RLY2,J_RLY3,J_RLY4,J_BATT","TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",C8465,5,THT_Hand,3-Pin 5.08mm Phoenix Screw Terminal (4x AC Relays + 2S Batt)
+Terminal_2P_5.08mm,J_VMOT,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",C8464,1,THT_Hand,2-Pin 5.08mm Phoenix Screw Terminal (12-24V Stepper Motor Power)
+DC_Jack_5.5x2.1mm,J_DC_IN,BarrelJack_CUI_PJ-102AH_Horizontal,C381082,1,THT_Hand,DC Power Barrel Jack 5.5x2.1mm Horizontal THT (9-15V DC In)
+Header_2x04_2.54mm,"J_BTS1,J_BTS2",PinHeader_2x04_P2.54mm_Vertical,C2897421,2,THT_Hand,2x4 (8-Pin) 2.54mm Male Header for Premade BTS7960 IBT-2 Module
+Header_1x04_2.54mm,"J_MOT1,J_MOT2",PinHeader_1x04_P2.54mm_Vertical,C2883698,2,THT_Hand,4-Pin 2.54mm Male Header for NEMA17 Stepper Motor (1B/1A/2A/2B)
+Header_2x03_2.54mm,"JP_DRV1_MS,JP_DRV2_MS",PinHeader_2x03_P2.54mm_Vertical,C2897415,2,THT_Hand,2x3 2.54mm Microstepping Jumper Header (MS1-MS3 to 3V3)
+Header_1x02_2.54mm,"JP_DRV1_VDD,JP_DRV2_VDD",PinHeader_1x02_P2.54mm_Vertical,C2883696,2,THT_Hand,2-Pin 2.54mm Jumper (Close=A4988/TMC2209 VDD; Open=DRV8825 FLT)
+Socket_2x10_2.54mm,"J_B2B_A,J_B2B_B",PinSocket_2x10_P2.54mm_Vertical,C124392,2,THT_Hand,2x10 2.54mm Female Stacking Socket (Board-to-Board Mate F.Cu)

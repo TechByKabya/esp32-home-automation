@@ -1,0 +1,16 @@
+(version 1)
+
+(rule "AC_to_LV_3.50mm_Clearance"
+    (constraint clearance (min 3.5mm))
+    (condition "A.NetClass == 'AC_MAINS' && B.NetClass != 'AC_MAINS'")
+)
+
+(rule "AC_Mains_Trace_Width"
+    (constraint track_width (min 2.5mm))
+    (condition "A.NetClass == 'AC_MAINS'")
+)
+
+(rule "AC_to_Edge_Slot_Clearance"
+    (constraint edge_clearance (min 0.75mm))
+    (condition "A.NetClass == 'AC_MAINS'")
+)

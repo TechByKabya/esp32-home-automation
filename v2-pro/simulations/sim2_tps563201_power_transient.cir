@@ -1,0 +1,116 @@
+* ============================================================================
+* v2-Pro Simulation 2: Cascaded TPS563201 (5.07V/3A + 3.30V/2A) Power-Rail
+*                      Transient Under 4x Relays ON + 500mA ESP32-S3 Wi-Fi Burst
+* Tests BOTH 2S Battery Corners:
+*   - Corner A: Depleted 2S Li-ion pack (V_BATT = 6.60 V)
+*   - Corner B: Fully Charged 2S Li-ion pack (V_BATT = 8.40 V)
+* Uses authentic Current-Mode / D-CAP2 Inner Inductor-Current Loop + Outer
+* Voltage Loop at 580 kHz switching frequency with exact BOM passives:
+*   - Stage 1 (5V_SYS): L=4.7uH (DCR=31m), 2x22uF X5R + 220uF Elec (ESR=80m)
+*   - Stage 2 (3V3):    D_SYS (SS34) -> L=2.2uH (DCR=22m), 2x22uF + 10uF X5R
+* ============================================================================
+
+.title v2-Pro Sim 2: TPS563201 5V + 3.3V Cascaded Transient (6.6V & 8.4V 2S)
+
+.model D_SS34 D(IS=18u N=1.08 RS=0.045 CJO=180p BV=40)
+
+.subckt POWER_CHAIN v_batt v_5v_sys v_3v3 i_5v_meas i_3v3_meas
+* BMS FS8205A (50m) + Power-Path Q_PWR_BAT AO3401A (50m) + trace (20m) = 120mOhm
+R_PATH v_batt v_pwr_bus 0.12
+C_IN5 v_pwr_bus 0 20u IC=7.4
+
+* --- Stage 1: TPS563201 5.07V / 3A Synchronous Buck (580 kHz, D-CAP2 CMC) ---
+* Feedback divider: R1=56k, R2=10k -> Vref=0.768V -> Vout = 5.0688V
+R_FB5_1 v_5v_sys vfb5 56k
+R_FB5_2 vfb5 0 10k
+V_SAW5 saw5 0 PULSE(0 1 0 1.70u 0.024u 0.001u 1.724u)
+* Outer voltage error amplifier (gm=0.5mS, Type-II compensation -> ~45kHz BW)
+B_GM5 0 vcomp5 I = 1.2m * (0.768 - v(vfb5))
+R_COMP5 vcomp5 comp5_z 6.8k
+C_COMP5 comp5_z 0 10n IC=0.25
+C_HF5 vcomp5 0 470p IC=0.25
+* Inner current-mode control law: compares I_L command (from vcomp5) to actual I(L_BK5)
+* Feed-forward D_ff = Vout/Vin + current-loop damping eliminates LC double-pole peaking!
+B_DUTY5 duty5 0 V = max(0.05, min(0.95, (5.0688/max(v(v_pwr_bus),4.5)) + 0.18*(6.0*v(vcomp5) - i(V_IL5))))
+B_SW5 sw5_ideal 0 V = v(duty5) > v(saw5) ? v(v_pwr_bus) : 0
+R_SW5 sw5_ideal sw5 0.08
+L_BK5 sw5 l5_n 4.7u IC=0.15
+V_IL5 l5_n l5_r 0
+R_L5 l5_r v_5v_sys 0.031
+C_O5_CER v_5v_sys c5_cer_n 32u IC=5.069
+R_O5_CER c5_cer_n 0 0.008
+C_O5_BULK v_5v_sys c5_blk_n 220u IC=5.069
+R_O5_BULK c5_blk_n 0 0.080
+
+* --- Board-to-Board + Dual-Power OR-ing Diode D_SYS (SS34) ---
+R_B2B v_5v_sys v_5v_b2 0.025
+D_SYS v_5v_b2 v_logic_in D_SS34
+C_LOGIC_IN v_logic_in c_lin_n 36u IC=4.74
+R_LOGIC_IN c_lin_n 0 0.015
+
+* --- Stage 2: TPS563201 3.30V / 2A Synchronous Buck (580 kHz, D-CAP2 CMC) ---
+* Feedback divider: R1=33k, R2=10k -> Vref=0.768V -> Vout = 3.3024V
+R_FB33_1 v_3v3 vfb33 33k
+R_FB33_2 vfb33 0 10k
+V_SAW33 saw33 0 PULSE(0 1 0.86u 1.70u 0.024u 0.001u 1.724u)
+B_GM33 0 vcomp33 I = 1.5m * (0.768 - v(vfb33))
+R_COMP33 vcomp33 comp33_z 5.6k
+C_COMP33 comp33_z 0 10n IC=0.12
+C_HF33 vcomp33 0 330p IC=0.12
+B_DUTY33 duty33 0 V = max(0.05, min(0.92, (3.3024/max(v(v_logic_in),3.8)) + 0.16*(6.0*v(vcomp33) - i(V_IL33))))
+B_SW33 sw33_ideal 0 V = v(duty33) > v(saw33) ? v(v_logic_in) : 0
+R_SW33 sw33_ideal sw33 0.08
+L_BK33 sw33 l33_n 2.2u IC=0.12
+V_IL33 l33_n l33_r 0
+R_L33 l33_r v_3v3 0.022
+C_O33_CER v_3v3 c33_cer_n 40u IC=3.302
+R_O33_CER c33_cer_n 0 0.006
+C_O33_HF v_3v3 0 200n IC=3.302
+
+* --- Dynamic Loads ---
+* 5V Load: 20mA idle + 4x Relays slam ON at t=1.5ms (+288mA, 20us rise)
+V_SENSE_5V v_5v_sys load5_n 0
+I_LOAD_5V load5_n 0 PWL(0 0.020  1.49m 0.020  1.51m 0.308  6.0m 0.308)
+B_M5 i_5v_meas 0 V = i(V_SENSE_5V)
+
+* 3.3V Load: 120mA idle (ESP32+OLED) + 500mA Wi-Fi TX Burst at t=3.0ms..4.5ms (total 620mA!)
+V_SENSE_33 v_3v3 load33_n 0
+I_LOAD_33 load33_n 0 PWL(0 0.120  2.99m 0.120  3.00m 0.620  4.49m 0.620  4.50m 0.120  6.0m 0.120)
+B_M33 i_3v3_meas 0 V = i(V_SENSE_33)
+.ends
+
+V_BATT_LOW  vbatt_low  0 6.60
+V_BATT_HIGH vbatt_high 0 8.40
+
+X_LOW  vbatt_low  v5_low  v33_low  i5_low  i33_low  POWER_CHAIN
+X_HIGH vbatt_high v5_high v33_high i5_high i33_high POWER_CHAIN
+
+.tran 0.2u 6.0m uic
+
+.control
+set wr_vecnames
+set wr_singlescale
+run
+
+meas tran v5_low_steady AVG v(v5_low) FROM=0.8m TO=1.4m
+meas tran v5_low_min MIN v(v5_low) FROM=1.4m TO=5.8m
+meas tran v5_low_max MAX v(v5_low) FROM=1.4m TO=5.8m
+meas tran v5_low_ripple PP v(v5_low) FROM=3.6m TO=4.2m
+meas tran v33_low_steady AVG v(v33_low) FROM=0.8m TO=1.4m
+meas tran v33_low_min MIN v(v33_low) FROM=2.8m TO=5.8m
+meas tran v33_low_max MAX v(v33_low) FROM=2.8m TO=5.8m
+meas tran v33_low_ripple PP v(v33_low) FROM=3.6m TO=4.2m
+
+meas tran v5_high_steady AVG v(v5_high) FROM=0.8m TO=1.4m
+meas tran v5_high_min MIN v(v5_high) FROM=1.4m TO=5.8m
+meas tran v5_high_max MAX v(v5_high) FROM=1.4m TO=5.8m
+meas tran v5_high_ripple PP v(v5_high) FROM=3.6m TO=4.2m
+meas tran v33_high_steady AVG v(v33_high) FROM=0.8m TO=1.4m
+meas tran v33_high_min MIN v(v33_high) FROM=2.8m TO=5.8m
+meas tran v33_high_max MAX v(v33_high) FROM=2.8m TO=5.8m
+meas tran v33_high_ripple PP v(v33_high) FROM=3.6m TO=4.2m
+
+wrdata /Users/kabya/Desktop/kabya/pcb_design/esp32_Home_automation/v2-pro/simulations/sim2_tps563201_power_transient.dat v(v5_low) v(v33_low) v(v5_high) v(v33_high) v(i5_low) v(i33_low)
+quit
+.endc
+.end
