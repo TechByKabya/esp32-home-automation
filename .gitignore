@@ -1,0 +1,19 @@
+# KiCad backup, lock, local state, and cache files
+*-backups/
+*.kicad_prl
+*.lck
+~*.lck
+*.bak
+*.kicad_pcb-bak
+*.kicad_sch-bak
+_autosave-*
+fp-info-cache
+
+# Local history, temp, and OS files
+.history/
+.DS_Store
+*.tmp
+*.swp
+*~
+__pycache__/
+*.pyc
