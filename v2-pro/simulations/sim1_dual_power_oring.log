@@ -2,7 +2,7 @@
 Note: No compatibility mode selected!
 
 
-Circuit: v2-Pro Sim 1: Dual-Power OR-ing & Bidirectional Back-Feed Isolation
+Circuit: v2.1-Pro Sim 1: 12V-Only (No Batt), 2S Batt, & USB-C Dual-Power Isolation
 
 Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
 
@@ -10,18 +10,22 @@ Using SPARSE 1.3 as Direct Linear Solver
 Operating point simulation skipped by 'uic',
   now using transient initial conditions.
 
-No. of Data Rows : 4085
-vlogic_p1           =  4.93066e+00 from=  5.00000e-03 to=  9.00742e-03
-iusb_p1             =  3.00018e-01 from=  5.00000e-03 to=  9.00742e-03
-ibackfeed_to_b1_p1  =  -1.71920e-05 from=  5.00000e-03 to=  9.00742e-03
-v5vsys_leak_p1      =  8.08019e-02 from=  5.00000e-03 to=  9.00742e-03
-vlogic_p2           =  4.77592e+00 from=  1.40000e-02 to=  1.80028e-02
-iusb_p2             =  3.82683e-05 from=  1.40000e-02 to=  1.80028e-02
-isys_p2             =  3.00012e-01 from=  1.40000e-02 to=  1.80028e-02
-vlogic_p3           =  4.77591e+00 from=  2.40000e-02 to=  2.80050e-02
-ibackfeed_to_usb_p3 =  -1.00096e-08 from=  2.40000e-02 to=  2.80050e-02
-vusb_leak_p3        =  1.50094e-04 from=  2.40000e-02 to=  2.80050e-02
-isys_p3             =  3.00051e-01 from=  2.40000e-02 to=  2.80050e-02
-vlogic_min_switchover=  4.49221e+00 at=  3.49473e-02
-vlogic_p4_steady    =  4.93066e+00 from=  3.70000e-02 to=  3.95050e-02
+No. of Data Rows : 5609
+vpwr_p1_12v         =  1.14363e+01 from=  4.00000e-03 to=  9.00016e-03
+v5sys_p1_12v        =  5.03320e+00 from=  4.00000e-03 to=  9.00016e-03
+vlogic_p1_12v       =  4.74815e+00 from=  4.00000e-03 to=  9.00016e-03
+vlogic_p1_pp        =  9.14824e-14 from=  4.00000e-03 to=  9.00000e-03
+ibackfeed_usb_p1    =  -1.00095e-08 from=  4.00000e-03 to=  9.00016e-03
+vpwr_p2_2s          =  7.37366e+00 from=  1.40000e-02 to=  1.90000e-02
+vlogic_p2_2s        =  4.74815e+00 from=  1.40000e-02 to=  1.90000e-02
+ibackfeed_usb_p2    =  -1.00095e-08 from=  1.40000e-02 to=  1.90000e-02
+vusb_leak_p2        =  1.50094e-04 from=  1.40000e-02 to=  1.90000e-02
+vlogic_p3_usb       =  4.93074e+00 from=  2.40000e-02 to=  2.90010e-02
+iusb_p3             =  3.00018e-01 from=  2.40000e-02 to=  2.90010e-02
+ibackfeed_b1_p3     =  -1.76422e-05 from=  2.40000e-02 to=  2.90010e-02
+v5sys_leak_p3       =  3.57891e-02 from=  2.40000e-02 to=  2.90010e-02
+vpwr_p4_all         =  1.14363e+01 from=  3.40000e-02 to=  3.90010e-02
+iusb_p4_all         =  1.06250e-04 from=  3.40000e-02 to=  3.90010e-02
+isys_p4_all         =  2.99944e-01 from=  3.40000e-02 to=  3.90010e-02
+vlogic_min_failover =  4.45440e+00 at=  4.87250e-02
 ngspice-47 done

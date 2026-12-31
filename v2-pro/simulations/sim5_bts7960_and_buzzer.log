@@ -1,0 +1,23 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: v2.1-Pro Sim 5: Built-In BTS7960B H-Bridge + SMBJ28A TVS + Buzzer BZ1
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 13513
+imot_peak           =  1.00266e+01 at=  3.48815e-03
+imot_avg            =  9.20953e+00 from=  2.50000e-03 to=  3.40005e-03
+vis_avg             =  7.91611e-01 from=  2.50000e-03 to=  3.40005e-03
+vmot_coast_peak     =  2.45112e+01 at=  3.59813e-03
+vmot_tvs_clamp      =  3.60777e+01 at=  4.49152e-03
+bz_iboot_max        =  1.37457e-08 at=  5.12204e-05
+bz_vce_boot_base    =  3.46304e-03 at=  5.01866e-05
+bz_vce_peak_ss14    =  5.10917e+00 at=  3.00200e-03
+bz_vce_peak_nofly   =  6.52000e+01 at=  3.00214e-03
+ngspice-47 done

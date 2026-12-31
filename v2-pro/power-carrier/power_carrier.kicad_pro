@@ -65,8 +65,8 @@
           "min_thickness": 0.25,
           "pad_connection": 1,
           "remove_islands": 0,
-          "thermal_relief_gap": 0.3,
-          "thermal_relief_spoke_width": 0.4
+          "thermal_relief_gap": 0.25,
+          "thermal_relief_spoke_width": 0.35
         }
       },
       "diff_pair_dimensions": [],
@@ -213,10 +213,12 @@
         0.5,
         0.8,
         1.0,
+        1.2,
         1.5,
         2.0,
         2.5,
-        3.0
+        3.0,
+        4.0
       ],
       "tuning_pattern_settings": {
         "diff_pair_defaults": {
@@ -564,6 +566,25 @@
       },
       {
         "bus_width": 12,
+        "clearance": 0.3,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Motor_HighCurrent",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 25,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 3.0,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
         "clearance": 0.25,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
@@ -594,7 +615,7 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 10,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 1.0,
+        "track_width": 1.2,
         "tuning_profile": "",
         "via_diameter": 0.6,
         "via_drill": 0.3,
@@ -620,12 +641,28 @@
         "pattern": "*RLY*_NC"
       },
       {
-        "netclass": "Motor_VMOT",
-        "pattern": "/V_MOT"
+        "netclass": "Motor_HighCurrent",
+        "pattern": "/V_MOT_RAW"
+      },
+      {
+        "netclass": "Motor_HighCurrent",
+        "pattern": "/V_MOT_FUSED"
+      },
+      {
+        "netclass": "Motor_HighCurrent",
+        "pattern": "/V_MOT_DC"
+      },
+      {
+        "netclass": "Motor_HighCurrent",
+        "pattern": "/M1_OUT_*"
+      },
+      {
+        "netclass": "Motor_HighCurrent",
+        "pattern": "/M2_OUT_*"
       },
       {
         "netclass": "Motor_VMOT",
-        "pattern": "/VMOT_*"
+        "pattern": "/V_STEP_MOT"
       },
       {
         "netclass": "Motor_VMOT",
@@ -653,7 +690,11 @@
       },
       {
         "netclass": "Power_LV",
-        "pattern": "/DC_IN_*"
+        "pattern": "/V_DC_RAW"
+      },
+      {
+        "netclass": "Power_LV",
+        "pattern": "/V_DC_FUSED"
       },
       {
         "netclass": "Power_LV",
@@ -831,7 +872,7 @@
       {
         "filename": "power_carrier.kicad_sch",
         "name": "Root",
-        "uuid": "d3ee73eb-fec9-5daa-a968-7acbc726aff9"
+        "uuid": "ddfb549a-7447-53a8-87e7-c7a8e6a3884d"
       }
     ],
     "used_designators": "",
@@ -839,7 +880,7 @@
   },
   "sheets": [
     [
-      "d3ee73eb-fec9-5daa-a968-7acbc726aff9",
+      "ddfb549a-7447-53a8-87e7-c7a8e6a3884d",
       "Root"
     ]
   ],

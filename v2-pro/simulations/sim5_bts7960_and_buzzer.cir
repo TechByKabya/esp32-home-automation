@@ -1,0 +1,135 @@
+* ============================================================================
+* v2.1-Pro Simulation 5: Built-In Dual BTS7960B H-Bridge Switching,
+*                        SMBJ28A Load-Dump TVS Clamp, Current Sense (IS),
+*                        & Integrated Buzzer (BZ1 + SS8050 + SS14) Verification
+*
+* Subcircuit A (Board 1 Motor Bay):
+*   - 24 V DC supply (with 30 mOhm + 2 uH supply cable inductance)
+*   - F_MOT_MAIN (20A blade ~ 4 mOhm) + Q_MOT_REV (AOD4185, 15 mOhm)
+*   - 2x 470 uF / 35V low-ESR bulk caps (ESR = 40 mOhm each) + SMBJ28A TVS
+*   - Built-in BTS7960B full H-bridge (R_HS=9m, R_LS=11m) driving a 24V DC
+*     brushed motor (R_M = 1.6 Ohm, L_M = 3.0 mH, steady ~14 A) at 20 kHz PWM,
+*     followed by sudden inductive load-dump / emergency disable at t=3.5 ms!
+*   - Models k_ILIS = 8500 current-sense output across R_IS = 1.0 kOhm!
+*
+* Subcircuit B (Board 2 Front-Panel Buzzer BZ1):
+*   - V_LOGIC_IN = 4.85 V -> 12mm magnetic buzzer (R=45 Ohm, L=15 mH, ~100 mA)
+*   - Driven by GPIO12 (3.3V) -> 1k -> SS8050 + 10k boot-safe pull-down
+*   - Compares WITH SS14 flyback diode vs UNPROTECTED reference + boot Hi-Z test!
+* ============================================================================
+
+.title v2.1-Pro Sim 5: Built-In BTS7960B H-Bridge + SMBJ28A TVS + Buzzer BZ1
+
+.model D_SS14 D(IS=8u N=1.08 RS=0.09 CJO=90p BV=40 IBV=1m)
+.model D_SMBJ28A D(IS=10n N=1.1 BV=31.1 IBV=1m RS=0.25 CJO=600p)
+.model D_BODY_BTS D(IS=1u N=1.1 RS=0.025 BV=45)
+.model Q_SS8050 NPN(IS=2e-14 BF=200 VAF=80 IKF=0.6 RB=5 RC=0.3 RE=0.1 CJE=25p CJC=12p TF=0.5n TR=50n)
+.model D_AVAL65 D(IS=1p BV=65 IBV=1m RS=2.0)
+.model SW_BTS SW(VT=2.5 VH=0.2 RON=0.011 ROFF=1Meg)
+
+* ============================================================================
+* SUBCIRCUIT A: BUILT-IN BTS7960B H-BRIDGE + SMBJ28A TVS + IS TELEMETRY
+* ============================================================================
+* 24V Supply with realistic 1m 14AWG cable inductance (2 uH) + 30 mOhm
+V_SUP24 sup24_src 0 24.0
+R_CABLE sup24_src sup24_l_i 0.030
+L_CABLE sup24_l_i sup24_l 2.0u IC=0
+* (Note: R_CABLE connects sup24_src -> sup24_l_i)
+
+* F_MOT_MAIN (20A mini blade ~ 4 mOhm) + Q_MOT_REV (AOD4185 ~ 15 mOhm ON)
+R_FUSE_PMOS v_mot_in v_mot_dc 0.019
+
+* 2x 470uF / 35V low-ESR bulk electrolytic caps (combined 940uF, ESR=20mOhm) + 4x100nF MLCC
+C_BULK_MOT v_mot_dc c_mot_esr 940u IC=24.0
+R_BULK_ESR c_mot_esr 0 0.020
+C_HF_MOT v_mot_dc 0 400n IC=24.0
+
+* SMBJ28A Unidirectional TVS Clamp across V_MOT_DC (V_RWM=28V, V_BR=31.1V, V_C<=45.4V)
+D_TVS_MOT 0 v_mot_dc D_SMBJ28A
+
+* 20 kHz PWM (75% duty) from 0.2ms to 3.5ms, then sudden Emergency Coast (INH=0) at t=3.5ms!
+V_PWM_A pwm_a 0 PULSE(0 5 0.2m 0.5u 0.5u 37.5u 50u)
+V_INH   inh_en 0 PWL(0 0  0.19m 0  0.20m 5  3.49m 5  3.50m 0  6.0m 0)
+B_HS_A hs_a_drv 0 V = (v(inh_en) > 2.5 && v(pwm_a) > 2.5) ? 5 : 0
+B_LS_A ls_a_drv 0 V = (v(inh_en) > 2.5 && v(pwm_a) <= 2.5) ? 5 : 0
+B_LS_B ls_b_drv 0 V = (v(inh_en) > 2.5) ? 5 : 0
+
+* Half-Bridge A (U_BTS1_A) & Half-Bridge B (U_BTS1_B, low-side ON during forward drive)
+S_HS_A v_mot_dc m1_p_s hs_a_drv 0 SW_BTS
+V_IHS_A m1_p_s m1_p 0
+S_LS_A m1_p 0 ls_a_drv 0 SW_BTS
+D_HS_A m1_p v_mot_dc D_BODY_BTS
+D_LS_A 0 m1_p D_BODY_BTS
+
+S_LS_B m1_n 0 ls_b_drv 0 SW_BTS
+D_HS_B m1_n v_mot_dc D_BODY_BTS
+D_LS_B 0 m1_n D_BODY_BTS
+
+* Heavy 24V Brushed DC Motor Load (R_arm = 1.4 Ohm, L_arm = 3.0 mH -> ~12.8 A avg!)
+R_MOT m1_p mot_mid 1.4
+L_MOT mot_mid m1_n 3.0m IC=0
+
+* BTS7960B Current Sense Mirror (k_ILIS = 8500 -> I_IS = I_HS / 8500 into R_IS = 1.0 kOhm + 100nF filter)
+B_IS_MIRROR 0 vis_raw I = max(0, i(V_IHS_A)) / 8500.0
+R_IS_A vis_raw 0 1.0k
+R_IS_F vis_raw vis_adc 1.0k
+C_IS_F vis_adc 0 100n IC=0
+
+* Also simulate a harsh 18A/150us regenerative load-dump surge with power supply disconnected (fuse/cable open!)
+* so bulk caps charge up and SMBJ28A actively clamps safely below the 40V BTS7960B abs max rating!
+S_SUP_DISC sup24_l v_mot_in sup_ctrl 0 SW_SUP
+V_SUP_CTRL sup_ctrl 0 PWL(0 5  4.18m 5  4.19m 0  6.0m 0)
+.model SW_SUP SW(VT=2.5 VH=0.1 RON=0.005 ROFF=10Meg)
+I_SURGE 0 v_mot_dc PULSE(0 45 4.2m 2u 100u 250u 20m)
+
+* ============================================================================
+* SUBCIRCUIT B: INTEGRATED BUZZER BZ1 (BOARD 2) — BOOT-SAFE & FLYBACK CLAMP
+* ============================================================================
+V_LOGIC v_logic 0 4.85
+* Phase 0 (0..0.8ms): ESP32-S3 Boot Hi-Z (100k weak leak -> 10k PD holds base < 0.05V = ZERO CHIRP!)
+* Phase 1 (0.8..3.0ms): 2.5 kHz PWM Beep (GPIO12 active!)
+V_BZ_GPIO bz_gpio 0 PULSE(0 3.3 0.8m 1u 1u 200u 400u)
+S_BZ_BOOT bz_gpio bz_drive bz_en_ctrl 0 SW_BOOT
+V_BZ_EN bz_en_ctrl 0 PWL(0 0  0.79m 0  0.80m 5  3.10m 5  3.11m 0  6.0m 0)
+.model SW_BOOT SW(VT=2.5 VH=0.1 RON=25 ROFF=10Meg)
+
+* Channel B1 (PRODUCTION): WITH SS14 Flyback Diode
+R_BZ_B bz_drive q_bz_b 1.0k
+R_BZ_PD q_bz_b 0 10k
+Q_BZ q_bz_c q_bz_b 0 Q_SS8050
+R_BZ_COIL v_logic bz_mid 45
+L_BZ_COIL bz_mid q_bz_c 15m
+D_BZ_FLY q_bz_c v_logic D_SS14
+
+* Channel B2 (UNPROTECTED REFERENCE): NO Flyback Diode
+R_BZ_B2 bz_drive q_bz2_b 1.0k
+R_BZ_PD2 q_bz2_b 0 10k
+Q_BZ2 q_bz2_c q_bz2_b 0 Q_SS8050
+R_BZ_COIL2 v_logic bz2_mid 45
+L_BZ_COIL2 bz2_mid q_bz2_c 15m
+D_BZ_AVAL 0 q_bz2_c D_AVAL65
+
+.tran 2u 6.0m uic
+
+.control
+set wr_vecnames
+set wr_singlescale
+run
+
+* BTS7960B + TVS + IS Measurements
+meas tran imot_peak MAX i(l_mot) FROM=1m TO=3.5m
+meas tran imot_avg AVG i(l_mot) FROM=2.5m TO=3.4m
+meas tran vis_avg AVG v(vis_adc) FROM=2.5m TO=3.4m
+meas tran vmot_coast_peak MAX v(v_mot_dc) FROM=3.4m TO=4.0m
+meas tran vmot_tvs_clamp MAX v(v_mot_dc) FROM=4.15m TO=4.6m
+
+* Buzzer BZ1 Measurements
+meas tran bz_iboot_max MAX i(l_bz_coil) FROM=0.05m TO=0.75m
+meas tran bz_vce_boot_base MAX v(q_bz_b) FROM=0.05m TO=0.75m
+meas tran bz_vce_peak_ss14 MAX v(q_bz_c) FROM=0.8m TO=3.5m
+meas tran bz_vce_peak_nofly MAX v(q_bz2_c) FROM=0.8m TO=3.5m
+
+wrdata /Users/kabya/Desktop/kabya/pcb_design/esp32_Home_automation/v2-pro/simulations/sim5_bts7960_and_buzzer.dat v(v_mot_dc) i(l_mot) v(vis_adc) v(q_bz_c) v(q_bz2_c) i(l_bz_coil)
+quit
+.endc
+.end

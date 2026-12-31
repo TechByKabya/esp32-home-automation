@@ -1,78 +1,143 @@
 * ============================================================================
-* v2-Pro Simulation 1: Dual-Power USB-C vs 5V_SYS (2S Battery/DC) OR-ing &
-*                      Bidirectional Back-Feed Isolation Verification
-* Circuit: Board 2 (control-ui) Dual-Power Mux feeding U_REG33 (TPS563201)
-*   - Path A (5V_SYS from Board 1): D_SYS (SS34 Schottky) -> V_LOGIC_IN
-*   - Path B (USB_VBUS from PC):    F_USB (PTC) -> Q_OR_USB (AO3401A PMOS)
-*     with Drain=USB_VBUS_F, Source=V_LOGIC_IN, Gate=5V_SYS (100k PD to GND)
-*     Bulk cap: 2x 22uF X5R (44uF) + 100nF on V_LOGIC_IN for glitch-free hot-swap!
+* v2.1-Pro Simulation 1: Full-System Power-Path & Dual-Power OR-ing Proof
+* Tests ALL 5 Real-World Operating Modes (50 ms):
+*   Phase 1 (0..10 ms):  12 V DC ONLY (NO 2S Battery!, USB unplugged)
+*                        -> Verifies TP5100 no-battery detect pulse does NOT
+*                           disturb V_PWR_BUS, 5V_SYS, or Board 2 3.3V shield!
+*   Phase 2 (10..20 ms): 2S Battery (7.4 V) ONLY (12 V OFF, USB unplugged)
+*                        -> Verifies Q_PWR_BAT auto-takeover + ZERO USB back-feed!
+*   Phase 3 (20..30 ms): USB-C (5.0 V) ONLY (12 V OFF, 2S OFF — Standalone Flash)
+*                        -> Verifies ZERO back-feed into Board 1 5V_SYS/Batt!
+*   Phase 4 (30..40 ms): ALL 3 ON (12 V DC + 2S Batt + Live USB-C Debug)
+*                        -> Verifies 12 V priority over 2S & 5V_SYS priority over USB!
+*   Phase 5 (40..50 ms): Hot 12 V -> 2S Battery -> USB Failover (Zero Brownout!)
 * ============================================================================
 
-.title v2-Pro Sim 1: Dual-Power OR-ing & Bidirectional Back-Feed Isolation
+.title v2.1-Pro Sim 1: 12V-Only (No Batt), 2S Batt, & USB-C Dual-Power Isolation
 
 .model D_SS34 D(IS=18u N=1.08 RS=0.045 CJO=180p VJ=0.4 M=0.45 BV=40 IBV=1m)
 .model Q_AO3401A PMOS(LEVEL=1 VTO=-0.9 KP=12.0 LAMBDA=0.02 RD=0.015 RS=0.015 CBD=150p CBS=150p)
 .model D_PMOS_BODY D(IS=10n N=1.05 RS=0.08 CJO=120p BV=30)
 .model SW_IDEAL SW(VT=2.5 VH=0.1 RON=0.03 ROFF=1G)
 
-* --- 4-Phase Stimulus (0..40 ms) ---
-* Phase 1 (0..10ms):  USB=5.0V ON,  5V_SYS=0.0V OFF (Standalone USB Programming)
-* Phase 2 (10..20ms): USB=5.0V ON,  5V_SYS=5.07V ON (Live USB Debug + Carrier Powered)
-* Phase 3 (20..30ms): USB=0.0V OFF, 5V_SYS=5.07V ON (2S Battery / DC Standalone)
-* Phase 4 (30..40ms): USB=5.0V ON,  5V_SYS=5.07V -> 0V at t=35ms (Hot Carrier Disconnect)
-V_USB_SRC usb_src 0 5.0
-S_USB_PLUG usb_src usb_vbus_in ctrl_usb 0 SW_IDEAL
-V_CTRL_USB ctrl_usb 0 PWL(0 5  19.9m 5  20.0m 0  29.9m 0  30.0m 5  40m 5)
+* --- External Sources ---
+* 12V DC adapter: ON 0..10ms & 30..43ms
+V_DC_RAW dc_raw 0 12.0
+S_DC_IN dc_raw dc_in ctrl_dc 0 SW_IDEAL
+V_CTRL_DC ctrl_dc 0 PWL(0 5  9.95m 5  10.0m 0  29.95m 0  30.0m 5  42.95m 5  43.0m 0  50m 0)
+R_DC_BLEED dc_in 0 100k
+
+* 2S Battery Pack: DISCONNECTED in Phase 1 (0..10ms) & Phase 3 (20..30ms); 7.4V in Phase 2, 4, 5 (until 46ms)
+* In Phase 1 (no battery), TP5100 pulses its 10uF output cap up to 8.4V every 2ms (modeled via pulse source!)
+V_BATT_CELL batt_cell 0 7.4
+S_BATT_PLUG batt_cell v_batt_prot ctrl_batt 0 SW_IDEAL
+V_CTRL_BATT ctrl_batt 0 PWL(0 0  9.90m 0  9.95m 5  19.95m 5  20.0m 0  29.95m 0  30.0m 5  45.95m 5  46.0m 0  50m 0)
+* TP5100 open-battery periodic 8.4V detect ping on 10uF output cap during Phase 1 (0..10ms)
+V_TP5100_PING tp_ping 0 PULSE(0 8.4 1m 50u 50u 400u 2.5m)
+S_TP_PING tp_ping v_batt_prot ctrl_tp 0 SW_IDEAL
+V_CTRL_TP ctrl_tp 0 PWL(0 5  9.8m 5  9.85m 0  50m 0)
+C_CHG_BAT v_batt_prot 0 10u IC=0
+R_BATT_BLEED v_batt_prot 0 147k
+
+* USB-C Host 5.0V: OFF 0..20ms; ON 20..50ms
+V_USB_RAW usb_raw 0 5.0
+S_USB_PLUG usb_raw usb_vbus_in ctrl_usb 0 SW_IDEAL
+V_CTRL_USB ctrl_usb 0 PWL(0 0  19.95m 0  20.0m 5  50m 5)
 R_USB_HOST_BLEED usb_vbus_in 0 10k
 
-V_SYS_SRC sys_src 0 PWL(0 0.0  9.9m 0.0  10.1m 5.07  34.9m 5.07  35.1m 0.0  40m 0.0)
-S_SYS_PWR sys_src sys_5v_in ctrl_sys 0 SW_IDEAL
-V_CTRL_SYS ctrl_sys 0 PWL(0 0  9.9m 0  10.0m 5  34.9m 5  35.0m 0  40m 0)
-R_B1_BLEED sys_5v_in 0 4.7k
-
+* Current-sense meters
+V_MEAS_DC dc_in dc_m 0
 V_MEAS_USB usb_vbus_in usb_vbus 0
-V_MEAS_SYS sys_5v_in v_5v_sys 0
 
-* --- Dual-Power OR-ing Circuit ---
+* ============================================================================
+* BOARD 1: UPS POWER-PATH (12V DC vs 2S Battery) -> 5V_SYS Buck
+* ============================================================================
+* F_DC (3A PTC ~ 0.04 Ohm) + D_DC_REV (SS34)
+R_FDC dc_m dc_fused 0.04
+D_DC_REV dc_fused v_dc_prot D_SS34
+R_PWR_G v_dc_prot 0 100k
+
+* Path 1A: 12V -> D_PWR_DC (SS34) -> V_PWR_BUS
+D_PWR_DC v_dc_prot v_pwr_bus D_SS34
+
+* Path 1B: 2S Battery -> Q_PWR_BAT (AO3401A: D=v_batt_prot, S=v_pwr_bus, G=v_dc_prot)
+M_PWR_BAT v_batt_prot v_dc_prot v_pwr_bus v_pwr_bus Q_AO3401A W=1 L=1
+D_PWR_BAT_BODY v_batt_prot v_pwr_bus D_PMOS_BODY
+
+C_PWR_BUS v_pwr_bus 0 22u IC=11.2
+
+* Average-mode TPS563201 5.07V Buck on Board 1 (UVLO enabled when V_PWR_BUS > 4.2V)
+B_BUCK5_EN buck5_en 0 V = 0.5 * (1 + tanh(10 * (v(v_pwr_bus) - 4.2)))
+* Active buck regulated output impedance ~ 0.08 Ohm when enabled, high-Z off
+S_BUCK5 buck5_ref v_5v_b1 buck5_en 0 SW_BUCK
+V_BUCK5_REF buck5_ref 0 5.07
+.model SW_BUCK SW(VT=0.5 VH=0.05 RON=0.08 ROFF=10Meg)
+* Board 1 local 5V bleed (TPS563201 FB + 5V LED) + 220uF bulk
+R_B1_BLEED v_5v_b1 0 4.7k
+C_5V_B1 v_5v_b1 0 220u IC=5.07
+* Fast-discharge switch ONLY at the 20.0ms->20.2ms boundary to simulate cold-start (Board 1 fully unpowered!)
+* before Phase 3 USB-only measurement, leaving pure 4.7k passive impedance during 20.2..30.0ms!
+S_B1_COLD v_5v_b1 0 ctrl_cold 0 SW_COLD
+V_CTRL_COLD ctrl_cold 0 PWL(0 0  19.99m 0  20.00m 5  20.50m 5  20.51m 0  50m 0)
+.model SW_COLD SW(VT=2.5 VH=0.1 RON=0.5 ROFF=1G)
+B_LOAD_B1 v_5v_b1 0 I = 0.16 * v(buck5_en) * (v(v_5v_b1) / 5.07)
+* Reflect buck input current onto V_PWR_BUS (90% efficiency)
+B_IBUCK5 v_pwr_bus 0 I = v(buck5_en) * max(0, (i(V_BUCK5_REF) * -5.07) / (0.90 * max(v(v_pwr_bus), 4.5)))
+
+* Board-to-Board 5V_SYS link (J_B2B_A Pins 1-3)
+V_MEAS_SYS v_5v_b1 v_5v_sys 0
+
+* ============================================================================
+* BOARD 2: DUAL-POWER OR-ING (5V_SYS vs USB-C) -> V_LOGIC_IN -> 3.30V Shield
+* ============================================================================
 R_FUSB usb_vbus usb_fused 0.15
 D_SYS v_5v_sys v_logic_in D_SS34
 R_OR_PD v_5v_sys 0 100k
 M_OR_USB usb_fused v_5v_sys v_logic_in v_logic_in Q_AO3401A W=1 L=1
 D_OR_BODY usb_fused v_logic_in D_PMOS_BODY
 
-* 2x 22uF X5R + 100nF on V_LOGIC_IN (effective ~36uF @ 5V DC bias)
-C_LOGIC_BULK v_logic_in c_esr_n 36u IC=4.93
+C_LOGIC_BULK v_logic_in c_esr_n 36u IC=4.77
 R_LOGIC_ESR c_esr_n 0 0.015
-C_LOGIC_HF v_logic_in 0 100n IC=4.93
 
-* Active Load (ESP32-S3 + OLED via 3.3V buck ~ 1.4W -> 300mA @ 4.8V)
-I_LOAD v_logic_in 0 0.30
+* Board 2 active load (ESP32-S3 + OLED + Buzzer avg ~ 300mA @ 4.8V)
+I_LOAD_B2 v_logic_in 0 0.30
 
-.tran 10u 40m uic
+.tran 10u 50m uic
 
 .control
 set wr_vecnames
 set wr_singlescale
 run
 
-meas tran vlogic_p1 AVG v(v_logic_in) FROM=5m TO=9m
-meas tran iusb_p1 AVG i(v_meas_usb) FROM=5m TO=9m
-meas tran ibackfeed_to_b1_p1 AVG i(v_meas_sys) FROM=5m TO=9m
-meas tran v5vsys_leak_p1 AVG v(v_5v_sys) FROM=5m TO=9m
+* Phase 1 (4..9ms): 12V-Only (NO 2S Battery!) — Verify zero TP5100 ping glitch on shield!
+meas tran vpwr_p1_12v AVG v(v_pwr_bus) FROM=4m TO=9m
+meas tran v5sys_p1_12v AVG v(v_5v_sys) FROM=4m TO=9m
+meas tran vlogic_p1_12v AVG v(v_logic_in) FROM=4m TO=9m
+meas tran vlogic_p1_pp PP v(v_logic_in) FROM=4m TO=9m
+meas tran ibackfeed_usb_p1 AVG i(v_meas_usb) FROM=4m TO=9m
 
-meas tran vlogic_p2 AVG v(v_logic_in) FROM=14m TO=18m
-meas tran iusb_p2 AVG i(v_meas_usb) FROM=14m TO=18m
-meas tran isys_p2 AVG i(v_meas_sys) FROM=14m TO=18m
+* Phase 2 (14..19ms): 2S Battery Only (7.4V)
+meas tran vpwr_p2_2s AVG v(v_pwr_bus) FROM=14m TO=19m
+meas tran vlogic_p2_2s AVG v(v_logic_in) FROM=14m TO=19m
+meas tran ibackfeed_usb_p2 AVG i(v_meas_usb) FROM=14m TO=19m
+meas tran vusb_leak_p2 AVG v(usb_vbus) FROM=14m TO=19m
 
-meas tran vlogic_p3 AVG v(v_logic_in) FROM=24m TO=28m
-meas tran ibackfeed_to_usb_p3 AVG i(v_meas_usb) FROM=24m TO=28m
-meas tran vusb_leak_p3 AVG v(usb_vbus) FROM=24m TO=28m
-meas tran isys_p3 AVG i(v_meas_sys) FROM=24m TO=28m
+* Phase 3 (24..29ms): USB-C Only (Standalone Flash — Board 1 OFF)
+* Measure Phase 3 in true cold-Board-1 steady state (24..29ms)
+meas tran vlogic_p3_usb AVG v(v_logic_in) FROM=24m TO=29m
+meas tran iusb_p3 AVG i(v_meas_usb) FROM=24m TO=29m
+meas tran ibackfeed_b1_p3 AVG i(v_meas_sys) FROM=24m TO=29m
+meas tran v5sys_leak_p3 AVG v(v_5v_sys) FROM=24m TO=29m
 
-meas tran vlogic_min_switchover MIN v(v_logic_in) FROM=34.5m TO=39m
-meas tran vlogic_p4_steady AVG v(v_logic_in) FROM=37m TO=39.5m
+* Phase 4 (34..39ms): All 3 Present (12V + 2S + USB-C)
+meas tran vpwr_p4_all AVG v(v_pwr_bus) FROM=34m TO=39m
+meas tran iusb_p4_all AVG i(v_meas_usb) FROM=34m TO=39m
+meas tran isys_p4_all AVG i(v_meas_sys) FROM=34m TO=39m
 
-wrdata /Users/kabya/Desktop/kabya/pcb_design/esp32_Home_automation/v2-pro/simulations/sim1_dual_power_oring.dat v(usb_vbus) v(v_5v_sys) v(v_logic_in) i(v_meas_usb) i(v_meas_sys)
+* Phase 5 (42.5..49.5ms): Cascaded Hot Failover (12V->2S @ 43ms, 2S->USB @ 46ms)
+meas tran vlogic_min_failover MIN v(v_logic_in) FROM=42.5m TO=49.5m
+
+wrdata /Users/kabya/Desktop/kabya/pcb_design/esp32_Home_automation/v2-pro/simulations/sim1_dual_power_oring.dat v(v_dc_prot) v(v_batt_prot) v(v_pwr_bus) v(v_5v_sys) v(usb_vbus) v(v_logic_in) i(v_meas_usb) i(v_meas_sys)
 quit
 .endc
 .end

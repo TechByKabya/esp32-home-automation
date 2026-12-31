@@ -3,25 +3,28 @@ ESP32-S3-WROOM-1-N16R8,U_MCU,ESP32-S3-WROOM-1,C2923758,1,Extended,Wi-Fi + BLE 5.
 TPS563201,U_REG33,SOT-23-6,C286782,1,Basic,4.5-17V Input 3A 580kHz Synchronous Buck (3.30V/2A Local Rail),JLCPCB Basic (shared part with Board 1 U_BUCK5!)
 USBLC6-2SC6,U_ESD,SOT-23-6,C7500,1,Basic,USB 2.0 Low-Cap ESD Protection Array SOT-23-6,JLCPCB Basic; standard USB ESD IC
 AO3401A,Q_OR_USB,SOT-23,C15127,1,Basic,P-Channel MOSFET -30V -4.2A SOT-23 (Dual-Power USB Ideal Mux),JLCPCB Basic (shared part with Board 1 Q_PWR_BAT!)
+SS8050,Q_BZ,SOT-23,C2123,1,Basic,NPN BJT 25V 1.5A SOT-23 (Integrated Buzzer BZ1 Low-Side Driver),JLCPCB Basic (shared part with Board 1 Q_RLY1-4!)
 SS34,D_SYS,D_SMA,C2480,1,Basic,Schottky Diode 40V 3A SMA (Dual-Power 5V_SYS Isolation),JLCPCB Basic (shared part with Board 1!)
+SS14,D_BZ,D_SMA,C2479,1,Basic,Schottky Diode 40V 1A SMA (Buzzer BZ1 Inductive Flyback Clamp),JLCPCB Basic (shared part with Board 1!)
+Buzzer_5V_12mm,BZ1,Buzzer_12x9.5RM7.6,C781857,1,THT_Hand,5V 12x9.5mm Magnetic Buzzer 7.6mm Pitch (Active/Passive Compatible),Ubiquitous 12mm 5V buzzer in BD (TechShopBD/RoboticsBD ~25 BDT)
 2.2uH_4.9A,L_BK33,L_Sunlord_SWPA5040S,C169348,1,Basic,Shielded Power Inductor 2.2uH 4.9A Isat (SWPA5040S2R2NT),JLCPCB Basic; 5x5mm 2.2uH power inductor
 500mA_PTC,F_USB,Fuse_1206_3216Metric,C70058,1,Extended,Resettable PTC Polyfuse 500mA Hold 1206 (USB-C VBUS Protection),JLCPCB Extended; standard 1206 500mA polyfuse
-USB_C_16P,J_USB,USB_C_Receptacle_HRO_TYPE-C-31-M-12,C165948,1,Basic,USB Type-C 16-Pin USB 2.0 Receptacle (HRO TYPE-C-31-M-12),JLCPCB Basic (most popular USB-C 16P SMT connector!)
+USB_C_16P_USB4105,J_USB,USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal,C2765186,1,Extended,USB Type-C 16-Pin USB 2.0 Receptacle (GCT USB4105-GF-A),Standard 16-pin SMT USB-C receptacle (native KiCad 10 3D STEP!)
 22uF_16V,"C_LIN1, C_LIN2, C_BK33_O1, C_BK33_O2",C_0805_2012Metric,C45783,4,Basic,MLCC 22uF 16V X5R 0805 (V_LOGIC_IN Bulk & 3.3V Buck Output),JLCPCB Basic (shared with Board 1!)
 10uF_25V,C_MCU_BULK,C_0805_2012Metric,C15850,1,Basic,MLCC 10uF 25V X5R 0805 (ESP32-S3 Pin 2 3V3 Bulk Decoupling),JLCPCB Basic (shared with Board 1!)
 1uF_16V,C_EN,C_0805_2012Metric,C28323,1,Basic,MLCC 1uF 16V X7R 0805 (ESP32-S3 EN Reset RC Delay 14.4ms),JLCPCB Basic; mandatory Espressif datasheet 1uF EN cap
 100nF_50V,"C_LIN_HF, C_BK33_BST, C_BK33_O3, C_MCU_HF, C_BOOT, C_BTN_UP, C_BTN_DN, C_BTN_OK, C_BTN_BK",C_0805_2012Metric,C49678,9,Basic,MLCC 100nF 50V X7R 0805 (Decoupling / Bootstrap / Button Debounce),JLCPCB Basic (shared with Board 1!)
 100R,R_RST_LIM,R_0805_2012Metric,C17408,1,Basic,Chip Resistor 100 Ohm 1% 0805 (SW_RST Capacitor Discharge Limiter),JLCPCB Basic
-1k,"R_BTN_S1, R_BTN_S2, R_BTN_S3, R_BTN_S4, R_LED_33, R_LED_SYS",R_0805_2012Metric,C17513,6,Basic,Chip Resistor 1k Ohm 1% 0805 (Button RC Damper & Status LEDs),JLCPCB Basic
+1k,"R_BTN_S1, R_BTN_S2, R_BTN_S3, R_BTN_S4, R_LED_33, R_LED_SYS, R_BZ_B",R_0805_2012Metric,C17513,7,Basic,Chip Resistor 1k Ohm 1% 0805 (Button RC Damper / LEDs / Buzzer Base),JLCPCB Basic
 4.7k,"R_OLED_SDA, R_OLED_SCL",R_0805_2012Metric,C17673,2,Basic,Chip Resistor 4.7k Ohm 1% 0805 (I2C OLED Bus Pull-Ups),JLCPCB Basic
 5.1k,"R_CC1, R_CC2",R_0805_2012Metric,C27834,2,Basic,Chip Resistor 5.1k Ohm 1% 0805 (USB-C UFP CC1/CC2 Pull-Downs),JLCPCB Basic; required for USB-C 5V enumeration
-10k,"R_EN, R_BOOT, R_BK33_FB2, R_BTN_P1, R_BTN_P2, R_BTN_P3, R_BTN_P4",R_0805_2012Metric,C17414,7,Basic,Chip Resistor 10k Ohm 1% 0805 (EN/BOOT/Button Pull-Ups & FB Lower),JLCPCB Basic
+10k,"R_EN, R_BOOT, R_BK33_FB2, R_BTN_P1, R_BTN_P2, R_BTN_P3, R_BTN_P4, R_BZ_PD",R_0805_2012Metric,C17414,8,Basic,"Chip Resistor 10k Ohm 1% 0805 (EN/BOOT/Button PU, FB Lower, Buzzer Boot PD)",JLCPCB Basic
 33k,R_BK33_FB1,R_0805_2012Metric,C17632,1,Basic,Chip Resistor 33k Ohm 1% 0805 (TPS563201 3.302V FB Upper),JLCPCB Basic
 100k,"R_OR_PD, R_BK33_EN",R_0805_2012Metric,C17407,2,Basic,Chip Resistor 100k Ohm 1% 0805 (Dual-Power PMOS Gate PD & Buck EN),JLCPCB Basic
 LED_Green,D_PWR33,LED_0805_2012Metric,C2297,1,Basic,SMD LED Green 0805 (Board 2 3.3V Logic Power OK),JLCPCB Basic
 LED_Amber,D_PWR_SYS,LED_0805_2012Metric,C2296,1,Basic,SMD LED Yellow/Amber 0805 (Carrier 5V_SYS Active Indicator),JLCPCB Basic
 SW_Tact_6x6_SMD,"SW_UP, SW_DOWN, SW_OK, SW_BACK",SW_SPST_PTS645Sx43SMTR92,C318884,4,Basic,6x6mm SMD Tactile Navigation Push Button (PTS645 / TS-1187),JLCPCB Basic; standard 6x6mm tactile button everywhere in BD
-SW_Micro_SMD,"SW_RST, SW_BOOT",SW_SPST_B3U-1000P,C127502,2,Extended,Compact SMD Tactile Micro-Button 3x2.6mm (B3U-1000P / TS-1185),Compact side/top reset & boot micro-switches (BD/JLCPCB)
+SW_Micro_SMD,"SW_RST, SW_BOOT",SW_SPST_B3U-1000P,C127502,2,Extended,Compact SMD Tactile Micro-Button 3x2.6mm (B3U-1000P / TS-1185),Compact reset & boot micro-switches (BD/JLCPCB)
 Socket_1x04_2.54mm,J_OLED,PinSocket_1x04_P2.54mm_Vertical,C124377,1,THT_Hand,4-Pin 2.54mm Female Header for 0.96/1.3in I2C OLED (GND/3V3/SCL/SDA),Fits standard 0.96in SSD1306 & 1.3in SH1106 I2C OLEDs in BD (~350 BDT)
-Header_2x06_2.54mm,J_EXP,PinHeader_2x06_P2.54mm_Vertical,C2897424,1,THT_Hand,2x6 2.54mm Male Spare Open GPIO Expansion Header (6 GPIOs + I2C + PWR),Standard 2x6 2.54mm pin header in BD
+Header_2x06_2.54mm,J_EXP,PinHeader_2x06_P2.54mm_Vertical,C2897424,1,THT_Hand,2x6 2.54mm Male Spare Open GPIO Expansion Header (5 GPIOs + I2C + PWR),Standard 2x6 2.54mm pin header in BD
 Header_2x10_2.54mm,"J_B2B_A, J_B2B_B",PinHeader_2x10_P2.54mm_Vertical,C2897434,2,THT_Hand,2x10 2.54mm Male Pin Header (Mounted on B.Cu to Mate Board 1),Standard 2x10 2.54mm male header (soldered on B.Cu facing down)

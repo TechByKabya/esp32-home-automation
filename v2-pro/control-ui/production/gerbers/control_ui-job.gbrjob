@@ -5,13 +5,13 @@
       "Application": "Pcbnew",
       "Version": "10.0.9"
     },
-    "CreationDate": "2026-12-31T15:37:26+06:00"
+    "CreationDate": "2026-12-31T19:54:29+06:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
       "Name": "control_ui",
       "GUID": "636f6e74-726f-46c5-9f75-692e6b696361",
-      "Revision": "2.0"
+      "Revision": "2.1"
     },
     "Size": {
       "X": 96.15,
@@ -36,7 +36,6 @@
       "PadToPad": 0.0,
       "PadToTrack": 0.0,
       "TrackToTrack": 0.18,
-      "MinLineWidth": 0.2,
       "TrackToRegion": 0.22,
       "RegionToRegion": 0.22
     }
